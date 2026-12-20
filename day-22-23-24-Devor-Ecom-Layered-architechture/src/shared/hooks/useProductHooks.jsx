@@ -4,56 +4,51 @@ import { useEffect, useState } from "react";
 
 
 
-export const useAllProducts = () =>{
+export const useAllProducts = () => {
+    const [search, setSearch] = useState('');
+    const [debounceSearch, setDebounceSearch] = useState('');
 
-        const [search, setSearch] = useState('');
-        const [debounceSearch, setDebounceSearch] = useState(null)
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setDebounceSearch(search.trim());
+        }, 500);
 
+        return () => {
+            clearTimeout(timeout);
+        };
+    }, [search]);
 
-//debounce search
+    const { data, isLoading, isError } = useQuery({
+        queryKey: ['products', debounceSearch],
+        queryFn: () => getAllProducts(debounceSearch),
+    });
 
-useEffect(() => {
-  let timeout = setTimeout(() => {
-    setDebounceSearch(search);
-  }, 750);
-
-  return () => {
-    clearTimeout(timeout);
-  }
-}, [search])
-
-
-
-    let {data,isLoading,isError} = useQuery(
-        {queryKey: ['products', debounceSearch],
-         queryFn: () => getAllProducts(debounceSearch)
-        }
-    );
-    return {data,isLoading,isError, search, setSearch}
+    return { data, isLoading, isError, search, setSearch };
 }
 
 
-export const useAllCategories = () =>{
-return useQuery({
+export const useAllCategories = () => {
+    return useQuery({
         queryKey: ['AllCategories'],
-            queryFn: getProductCategories
- } );
+        queryFn: getProductCategories,
+    });
 }
 
 
-export const useProductByCategory = ()=>{
+export const useProductByCategory = () => {
+    const [category, setCategory] = useState('');
 
-    const [category, setCategory] = useState(null)
-
-    console.log("ye category hai bhaijaan ",category)
-
-    let {data}= useQuery({
+    const { data, isLoading, isError } = useQuery({
         queryKey: ['ProductsByCategory', category],
-            queryFn: () => getProductsByCategory(category)
- } );
+        queryFn: () => getProductsByCategory(category),
+        enabled: Boolean(category),
+    });
+
     return {
         category,
         setCategory,
-        data
-   }
+        data,
+        isLoading,
+        isError,
+    };
 }

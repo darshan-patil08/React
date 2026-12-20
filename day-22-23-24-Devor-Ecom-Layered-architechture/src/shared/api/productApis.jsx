@@ -3,12 +3,12 @@ import { axiosInstance } from "../../config/axiosInstance"
 
 
 
-export const getAllProducts = async (search) => {
-    
-        const url = search ? `/products/search?q=${search}` : '/products?limit=100';
+export const getAllProducts = async (search = "") => {
+    const trimmedSearch = search?.trim();
+    const response = trimmedSearch
+        ? await axiosInstance.get("/products/search", { params: { q: trimmedSearch } })
+        : await axiosInstance.get("/products", { params: { limit: 100 } });
 
-
-    const response = await axiosInstance.get(url);
     const products = response.data?.products;
 
     if (!Array.isArray(products)) {
@@ -20,20 +20,21 @@ export const getAllProducts = async (search) => {
 
 
 export const getProductCategories = async () => {
+    const response = await axiosInstance.get('/products/categories');
 
-    try{
-        let response = await axiosInstance.get('/products/categories')
-        return response.data
-    }catch(err){
-        console.log("Error in getProductCategories",err)
-    }   
+    if (!Array.isArray(response.data)) {
+        throw new Error("Invalid categories response");
+    }
+
+    return response.data;
 }
 
 export const getProductsByCategory = async (category) => {
-     try{
-        let response = await axiosInstance.get(`/products/category/${category}`)
-        return response.data
-    }catch(err){
-        console.log("Error in getProductsByCategory",err)
-    }   
+    const response = await axiosInstance.get(`/products/category/${encodeURIComponent(category)}`);
+
+    if (!Array.isArray(response.data?.products)) {
+        throw new Error("Invalid category products response");
+    }
+
+    return response.data;
 }

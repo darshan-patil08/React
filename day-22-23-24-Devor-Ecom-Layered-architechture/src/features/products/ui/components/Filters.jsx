@@ -9,16 +9,13 @@ import { useAllCategories } from '../../../../shared/hooks/useProductHooks'
 
 const Filters = ({ search, setSearch, category, setCategory }) => {
 
-    // eslint-disable-next-line no-unused-vars
-    let {data,isLoading,isError} = useAllCategories();
-
-
-
-
-
+    const { data = [], isLoading, isError } = useAllCategories();
 
     if(isLoading){
         return <div>Loading...</div>
+    }
+    if(isError){
+        return <div role="alert" className="text-sm text-red-500">Unable to load categories.</div>
     }
 
 
@@ -36,7 +33,7 @@ const Filters = ({ search, setSearch, category, setCategory }) => {
         />
 
         <input
-        value={search}q
+        value={search}
         onChange={(e) => setSearch(e.target.value)}
           type="search"
           placeholder="Search products..."
@@ -53,7 +50,7 @@ const Filters = ({ search, setSearch, category, setCategory }) => {
       >
         <option value="">All Categories</option>
 
-        {data.map((item) => (
+        {data?.map((item) => (
           <option key={item.slug} value={item.slug}>
             {item.name}
           </option>
